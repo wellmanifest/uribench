@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UriBench Verified Execution Record",
+  "type": "object",
+  "required": ["schema", "ticket_id", "paradigm", "verdict"],
+  "properties": {
+    "schema": { "const": "uribench.execution-record/v1" },
+    "authority": { "const": "observation_only_no_execution_grant" },
+    "run_id": { "type": "string" },
+    "repository": { "type": "string" },
+    "ticket_id": { "type": "string" },
+    "paradigm": { "type": "string" },
+    "anomaly_class": { "type": "string" },
+    "executor": { "type": "string" },
+    "model": { "type": "string" },
+    "git_head": { "type": "string" },
+    "verdict": { "type": "string" },
+    "quality_score": { "type": ["number", "null"] },
+    "cost_usd": { "type": ["number", "null"] },
+    "duration_s": { "type": ["number", "null"] },
+    "complexity_smuggled": { "type": "boolean" },
+    "ruff_delta": { "type": ["integer", "null"] },
+    "recorded_at": { "type": "string" }
+  }
+}

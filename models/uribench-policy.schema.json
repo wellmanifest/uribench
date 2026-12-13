@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Wellmanifest UriBench Policy Configuration",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "authority",
+    "grants_execution_authority",
+    "objective",
+    "fail_closed_halt_classes"
+  ],
+  "properties": {
+    "schema": { "const": "wellmanifest.uribench/policy/v1" },
+    "version": { "type": "string", "minLength": 1 },
+    "authority": {
+      "type": "string",
+      "enum": ["observation_only_no_execution_grant", "recommendation_only_not_execution_grant"]
+    },
+    "grants_execution_authority": { "const": false },
+    "objective": { "type": "string", "enum": ["quality_first", "balanced", "low_cost"] },
+    "cost_tiebreaker": { "type": "string" },
+    "speed_policy": { "type": "string" },
+    "fail_closed_halt_classes": {
+      "type": "array",
+      "contains": { "const": "environment_or_tool_unevaluable" }
+    },
+    "service_url": { "type": "string" },
+    "runs_dir": { "type": "string" },
+    "lock_path": { "type": "string" },
+    "continuous": {
+      "type": "object",
+      "required": ["enabled", "isolated_worktrees", "max_tickets_per_cycle"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "isolated_worktrees": { "const": true },
+        "max_tickets_per_cycle": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "max_load_ratio": { "type": "number", "minimum": 0.1 },
+        "catalog": { "type": "string" }
+      }
+    }
+  }
+}

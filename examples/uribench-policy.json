@@ -1,0 +1,20 @@
+{
+  "schema": "wellmanifest.uribench/policy/v1",
+  "version": "0.1.0",
+  "authority": "observation_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "objective": "quality_first",
+  "cost_tiebreaker": "secondary",
+  "fail_closed_halt_classes": [
+    "environment_or_tool_unevaluable"
+  ],
+  "service_url": "http://127.0.0.1:18795",
+  "runs_dir": "runs",
+  "lock_path": ".subactor/recovery/uribench-continuous.lock",
+  "continuous": {
+    "enabled": true,
+    "isolated_worktrees": true,
+    "max_tickets_per_cycle": 1,
+    "max_load_ratio": 1.5
+  }
+}
