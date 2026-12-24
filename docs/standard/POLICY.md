@@ -1,4 +1,4 @@
-# Wellmanifest UriBench Standard Policy (`wellmanifest/uribench@0.1.0`)
+# Wellmanifest UriBench Standard Policy (`wellmanifest/uribench@0.2.0`)
 
 The key words `MUST`, `MUST NOT`, `REQUIRED`, and `SHOULD` are normative.
 
@@ -25,3 +25,12 @@ The key words `MUST`, `MUST NOT`, `REQUIRED`, and `SHOULD` are normative.
 
 5. **`URIBENCH-CONT-005` (Isolated Continuous Execution)**:
    - Continuous benchmark cycles MUST execute each arm in an isolated detached worktree removed on completion, enforce host load guardrails (`hostguard`), and hold an exclusive non-blocking lock under `.subactor/recovery/`.
+
+6. **`URIBENCH-BIND-006` (Benchmark Binding)**:
+   - An execution record MAY be used as evidence for a hypothesis only with a `wellmanifest.uribench/benchmark-binding/v1` binding. A record without one stays readable and MUST be reported as `unbound`.
+   - The binding pins the record digest, scope, source revision, URG gap and its revision digest (which states the hypothesis), cases, context, environment and harness. Any difference from the conditions that the caller expects makes the record `stale_or_foreign`.
+   - The model that answered MUST be the model that was requested, and its installed digest MUST be known. A label returned by a runtime without proof of what answered MUST be recorded as `null`. Cold load and warm time MUST be recorded separately; an unknown time is `null`, not zero.
+   - The verifier MUST differ from the producer and MUST be accepted by the caller. The checker compares names; it cannot prove that a verifier is genuine or independent in fact.
+   - A missing metric is unknown and MUST NOT be treated as zero or as a pass.
+   - Only runs with equal conditions MAY be compared. Eligible runs are ordered by quality, then cost. Text, audio and transcript cases are different cases and need different case digests.
+   - An eligible result grants no authority.
