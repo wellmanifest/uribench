@@ -1,0 +1,171 @@
+{
+  "expected": {
+    "scope": "scope://github.com/example/repo",
+    "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "gap": "urn:uritime:gap:router-quality",
+    "gap_digest": "sha256:af7e2460e91c905ceda1ab616931c07cb8de0bbe7e5d826f29b35479257ec66b",
+    "case_digest": "sha256:352b84777d8dd96ac9c0b3c170ecb2c7cca7fc2dbae41a1ec1ed4286fb2c43db",
+    "context_digest": "sha256:ea7792a26f405e2ae9c6f49ca93bbe6076ceac0a1fc53d83426c7d7f2d9377e4",
+    "environment_digest": "sha256:ba5285161ba6eed0085fb13784ce5c92f70ebc268b94fd66aa1d68a32884204d",
+    "harness_digest": "sha256:49f756463ad9dcfb9b6ade54d7d6f15476e7214f46a65b4b0c55d46845b12f70"
+  },
+  "accepted_verifiers": [
+    "urn:example:verifier:1"
+  ],
+  "runs": [
+    {
+      "record": {
+        "schema": "uribench.execution-record/v1",
+        "authority": "observation_only_no_execution_grant",
+        "run_id": "example-model-a",
+        "repository": "example/repo",
+        "ticket_id": "example-1",
+        "paradigm": "model-a",
+        "model": "example-model-a",
+        "git_head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verdict": "fixed",
+        "quality_score": 95,
+        "cost_usd": 1.0,
+        "duration_s": 30,
+        "complexity_smuggled": false,
+        "ruff_delta": 0
+      },
+      "binding": {
+        "schema": "wellmanifest.uribench/benchmark-binding/v1",
+        "authority": "observation_only_no_execution_grant",
+        "record_digest": "sha256:856ead7118375ad3408c5610bc5ef809f53c46029f5c7fd93bc3419b64ac2c2f",
+        "conditions": {
+          "scope": "scope://github.com/example/repo",
+          "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "gap": "urn:uritime:gap:router-quality",
+          "gap_digest": "sha256:af7e2460e91c905ceda1ab616931c07cb8de0bbe7e5d826f29b35479257ec66b",
+          "case_digest": "sha256:352b84777d8dd96ac9c0b3c170ecb2c7cca7fc2dbae41a1ec1ed4286fb2c43db",
+          "context_digest": "sha256:ea7792a26f405e2ae9c6f49ca93bbe6076ceac0a1fc53d83426c7d7f2d9377e4",
+          "environment_digest": "sha256:ba5285161ba6eed0085fb13784ce5c92f70ebc268b94fd66aa1d68a32884204d",
+          "harness_digest": "sha256:49f756463ad9dcfb9b6ade54d7d6f15476e7214f46a65b4b0c55d46845b12f70"
+        },
+        "model": {
+          "requested": "example-model-a",
+          "answered": "example-model-a",
+          "installed_digest": "sha256:c848d4fc92372e5d5a21f640bbd211126d2940757d022c9ba5a5ae44a0029205"
+        },
+        "timing_ms": {
+          "cold_load": 1200,
+          "warm": 85
+        },
+        "evidence": "urn:example:evidence:model-a",
+        "producer": "urn:example:runner:1",
+        "verified_by": "urn:example:verifier:1"
+      }
+    },
+    {
+      "record": {
+        "schema": "uribench.execution-record/v1",
+        "authority": "observation_only_no_execution_grant",
+        "run_id": "example-model-b",
+        "repository": "example/repo",
+        "ticket_id": "example-1",
+        "paradigm": "model-b",
+        "model": "example-model-b",
+        "git_head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verdict": "fixed",
+        "quality_score": 90,
+        "cost_usd": 0.1,
+        "duration_s": 3,
+        "complexity_smuggled": false,
+        "ruff_delta": 0
+      },
+      "binding": {
+        "schema": "wellmanifest.uribench/benchmark-binding/v1",
+        "authority": "observation_only_no_execution_grant",
+        "record_digest": "sha256:f9ee29e6290658e1a0315e828ac8034ab4e49d8fc50f4a37f94b0aca72b7d74c",
+        "conditions": {
+          "scope": "scope://github.com/example/repo",
+          "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "gap": "urn:uritime:gap:router-quality",
+          "gap_digest": "sha256:af7e2460e91c905ceda1ab616931c07cb8de0bbe7e5d826f29b35479257ec66b",
+          "case_digest": "sha256:352b84777d8dd96ac9c0b3c170ecb2c7cca7fc2dbae41a1ec1ed4286fb2c43db",
+          "context_digest": "sha256:ea7792a26f405e2ae9c6f49ca93bbe6076ceac0a1fc53d83426c7d7f2d9377e4",
+          "environment_digest": "sha256:ba5285161ba6eed0085fb13784ce5c92f70ebc268b94fd66aa1d68a32884204d",
+          "harness_digest": "sha256:49f756463ad9dcfb9b6ade54d7d6f15476e7214f46a65b4b0c55d46845b12f70"
+        },
+        "model": {
+          "requested": "example-model-b",
+          "answered": "example-model-b",
+          "installed_digest": "sha256:dfbb47b327577d4c9f2c1f6f6d8ba48a9ac04c9da4073020c22f8bef73374bb6"
+        },
+        "timing_ms": {
+          "cold_load": 1200,
+          "warm": 85
+        },
+        "evidence": "urn:example:evidence:model-b",
+        "producer": "urn:example:runner:1",
+        "verified_by": "urn:example:verifier:1"
+      }
+    },
+    {
+      "record": {
+        "schema": "uribench.execution-record/v1",
+        "authority": "observation_only_no_execution_grant",
+        "run_id": "example-substituted",
+        "repository": "example/repo",
+        "ticket_id": "example-1",
+        "paradigm": "substituted",
+        "model": "example-model-c",
+        "git_head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verdict": "fixed",
+        "quality_score": 99,
+        "cost_usd": 0.1,
+        "duration_s": 3,
+        "complexity_smuggled": false,
+        "ruff_delta": 0
+      },
+      "binding": {
+        "schema": "wellmanifest.uribench/benchmark-binding/v1",
+        "authority": "observation_only_no_execution_grant",
+        "record_digest": "sha256:40389dd97f33ce70ec8ccf4afd3bdc117540f317a0d11589cfa9c959a7469244",
+        "conditions": {
+          "scope": "scope://github.com/example/repo",
+          "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "gap": "urn:uritime:gap:router-quality",
+          "gap_digest": "sha256:af7e2460e91c905ceda1ab616931c07cb8de0bbe7e5d826f29b35479257ec66b",
+          "case_digest": "sha256:352b84777d8dd96ac9c0b3c170ecb2c7cca7fc2dbae41a1ec1ed4286fb2c43db",
+          "context_digest": "sha256:ea7792a26f405e2ae9c6f49ca93bbe6076ceac0a1fc53d83426c7d7f2d9377e4",
+          "environment_digest": "sha256:ba5285161ba6eed0085fb13784ce5c92f70ebc268b94fd66aa1d68a32884204d",
+          "harness_digest": "sha256:49f756463ad9dcfb9b6ade54d7d6f15476e7214f46a65b4b0c55d46845b12f70"
+        },
+        "model": {
+          "requested": "example-model-c",
+          "answered": "example-model-b",
+          "installed_digest": "sha256:0bb7001e4028ad7f3fa388ca13bfb143ba2329386ebad66301768574cbbbf8dd"
+        },
+        "timing_ms": {
+          "cold_load": 1200,
+          "warm": 85
+        },
+        "evidence": "urn:example:evidence:substituted",
+        "producer": "urn:example:runner:1",
+        "verified_by": "urn:example:verifier:1"
+      }
+    },
+    {
+      "record": {
+        "schema": "uribench.execution-record/v1",
+        "authority": "observation_only_no_execution_grant",
+        "run_id": "example-old-record",
+        "repository": "example/repo",
+        "ticket_id": "example-1",
+        "paradigm": "old-record",
+        "model": "example-model-a",
+        "git_head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verdict": "fixed",
+        "quality_score": 95,
+        "cost_usd": 1.0,
+        "duration_s": 30,
+        "complexity_smuggled": false,
+        "ruff_delta": 0
+      },
+      "binding": null
+    }
+  ]
+}

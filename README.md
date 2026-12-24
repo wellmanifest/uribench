@@ -10,9 +10,11 @@ Normative Wellmanifest domain pack for a **continuous, quality-first empirical b
 
 ## Repository Contents
 
-- [`docs/standard/POLICY.md`](docs/standard/POLICY.md) — normative rules (`URIBENCH-QUAL-001` .. `URIBENCH-CONT-005`)
+- [`docs/standard/POLICY.md`](docs/standard/POLICY.md) — normative rules (`URIBENCH-QUAL-001` .. `URIBENCH-BIND-006`)
 - [`models/uribench-policy.schema.json`](models/uribench-policy.schema.json) — configuration schema `wellmanifest.uribench/policy/v1`
 - [`models/uribench-execution-record.schema.json`](models/uribench-execution-record.schema.json) — verified execution record schema `uribench.execution-record/v1`
+- [`models/uribench-benchmark-binding.schema.json`](models/uribench-benchmark-binding.schema.json) — binding of one record to its question, conditions, models and verifier
+- [`standard/benchmark_binding.py`](standard/benchmark_binding.py) — assesses and ranks bound records; [example comparison](examples/benchmark-comparison.json)
 - [`standard/uribench_check.py`](standard/uribench_check.py) — dependency-free S1 conformance checker
 - [`examples/uribench-policy.json`](examples/uribench-policy.json) — canonical passing policy declaration
 - [`tests/test_uribench_check.py`](tests/test_uribench_check.py) — positive and negative conformance tests
@@ -21,5 +23,6 @@ Normative Wellmanifest domain pack for a **continuous, quality-first empirical b
 
 ```sh
 python3 standard/uribench_check.py examples/uribench-policy.json
+python3 standard/benchmark_binding.py examples/benchmark-comparison.json
 python3 -m pytest tests -q
 ```
