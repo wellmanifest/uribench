@@ -10,6 +10,8 @@ Normative Wellmanifest domain pack for a **continuous, quality-first empirical b
 
 ## Repository Contents
 
+- [`docs/README.md`](docs/README.md) — documentation index
+- [`errors/README.md`](errors/README.md) — error catalog and runbooks (`URIBENCH-001` .. `URIBENCH-007`)
 - [`docs/standard/POLICY.md`](docs/standard/POLICY.md) — normative rules (`URIBENCH-QUAL-001` .. `URIBENCH-BIND-006`)
 - [`models/uribench-policy.schema.json`](models/uribench-policy.schema.json) — configuration schema `wellmanifest.uribench/policy/v1`
 - [`models/uribench-execution-record.schema.json`](models/uribench-execution-record.schema.json) — verified execution record schema `uribench.execution-record/v1`
