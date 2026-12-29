@@ -23,7 +23,16 @@
       },
       "outputSchema": {
         "type": "array",
-        "items": {"type": "object"}
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message", "path"],
+          "properties": {
+            "code": {"type": "string"},
+            "message": {"type": "string"},
+            "path": {"type": "string"}
+          }
+        }
       }
     },
     {
@@ -46,7 +55,59 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "authority",
+          "grants_execution_authority",
+          "status",
+          "detail",
+          "record_digest",
+          "conditions_digest",
+          "model",
+          "quality_score",
+          "cost_usd"
+        ],
+        "properties": {
+          "schema": {"type": "string", "const": "wellmanifest.uribench/binding-result/v1"},
+          "authority": {"type": "string", "const": "observation_only_no_execution_grant"},
+          "grants_execution_authority": {"type": "boolean", "const": false},
+          "status": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "unbound",
+              "record_mismatch",
+              "stale_or_foreign",
+              "unverified",
+              "model_unknown",
+              "model_substituted",
+              "quality_gate_failed",
+              "metric_unknown"
+            ]
+          },
+          "detail": {"type": ["string", "null"]},
+          "record_digest": {"type": "string"},
+          "conditions_digest": {"type": "string"},
+          "model": {
+            "anyOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["requested", "answered", "installed_digest"],
+                "properties": {
+                  "requested": {"type": "string"},
+                  "answered": {"type": "string"},
+                  "installed_digest": {"type": "string"}
+                }
+              }
+            ]
+          },
+          "quality_score": {"type": ["number", "null"]},
+          "cost_usd": {"type": ["number", "null"]}
+        }
       }
     },
     {
@@ -66,7 +127,73 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["results", "ranking"],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema",
+                "authority",
+                "grants_execution_authority",
+                "status",
+                "detail",
+                "record_digest",
+                "conditions_digest",
+                "model",
+                "quality_score",
+                "cost_usd"
+              ],
+              "properties": {
+                "schema": {"type": "string", "const": "wellmanifest.uribench/binding-result/v1"},
+                "authority": {"type": "string", "const": "observation_only_no_execution_grant"},
+                "grants_execution_authority": {"type": "boolean", "const": false},
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "eligible",
+                    "unbound",
+                    "record_mismatch",
+                    "stale_or_foreign",
+                    "unverified",
+                    "model_unknown",
+                    "model_substituted",
+                    "quality_gate_failed",
+                    "metric_unknown"
+                  ]
+                },
+                "detail": {"type": ["string", "null"]},
+                "record_digest": {"type": "string"},
+                "conditions_digest": {"type": "string"},
+                "model": {
+                  "anyOf": [
+                    {"type": "null"},
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["requested", "answered", "installed_digest"],
+                      "properties": {
+                        "requested": {"type": "string"},
+                        "answered": {"type": "string"},
+                        "installed_digest": {"type": "string"}
+                      }
+                    }
+                  ]
+                },
+                "quality_score": {"type": ["number", "null"]},
+                "cost_usd": {"type": ["number", "null"]}
+              }
+            }
+          },
+          "ranking": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
       }
     },
     {
@@ -87,7 +214,35 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "authority",
+          "grants_execution_authority",
+          "execution_allowed",
+          "production_gate",
+          "primary_class",
+          "matched_classes",
+          "fail_closed_halt",
+          "recommended_action",
+          "classification_digest"
+        ],
+        "properties": {
+          "schema": {"type": "string", "const": "wellmanifest.uribench/anomaly-classification/v1"},
+          "authority": {"type": "string", "const": "recommendation_only_not_execution_grant"},
+          "grants_execution_authority": {"type": "boolean", "const": false},
+          "execution_allowed": {"type": "boolean", "const": false},
+          "production_gate": {"type": "string", "const": "HOLD"},
+          "primary_class": {"type": ["string", "null"]},
+          "matched_classes": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "fail_closed_halt": {"type": "boolean"},
+          "recommended_action": {"type": "string"},
+          "classification_digest": {"type": "string"}
+        }
       }
     }
   ]
