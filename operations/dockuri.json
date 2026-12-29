@@ -1,0 +1,94 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-uribench",
+  "repository": "https://github.com/wellmanifest/uribench",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "check_config",
+      "name": "check_config",
+      "uri": "proc://wellmanifest-uribench/check-config/v1",
+      "desc": "Validate a UriBench policy configuration document without mutating state or granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/uribench_check.py:check_config",
+      "tags": ["uribench", "config", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["doc"],
+        "properties": {
+          "doc": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {"type": "object"}
+      }
+    },
+    {
+      "id": "assess_benchmark_record",
+      "name": "assess_benchmark_record",
+      "uri": "proc://wellmanifest-uribench/assess-benchmark-record/v1",
+      "desc": "Assess a single execution record against its pinned benchmark binding and accepted verifiers read-only.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/benchmark_binding.py:assess",
+      "tags": ["uribench", "benchmark-binding-01", "assess"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record", "binding", "expected", "accepted_verifiers"],
+        "properties": {
+          "record": {"type": "object"},
+          "binding": {"type": "object"},
+          "expected": {"type": "object"},
+          "accepted_verifiers": {"type": "array", "items": {"type": "string"}}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "compare_benchmarks",
+      "name": "compare_benchmarks",
+      "uri": "proc://wellmanifest-uribench/compare-benchmarks/v1",
+      "desc": "Compare pinned benchmark records deterministically without mutating state or granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/benchmark_binding.py:compare",
+      "tags": ["uribench", "benchmark-binding-01", "compare"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document"],
+        "properties": {
+          "document": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "classify_anomaly",
+      "name": "classify_anomaly",
+      "uri": "proc://wellmanifest-uribench/classify-anomaly/v1",
+      "desc": "Classify execution anomaly signals into the deterministic 9-class taxonomy without LLM calls or execution authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/anomaly_classifier.py:classify_anomaly",
+      "tags": ["uribench", "anomaly", "classifier"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["signals"],
+        "properties": {
+          "signals": {"type": "object"},
+          "policy": {"type": ["object", "null"]}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
