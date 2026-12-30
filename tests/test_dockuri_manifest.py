@@ -56,6 +56,16 @@ def _load_module_from_path(rel_path: str):
 
 
 class UribenchDockuriManifestTests(unittest.TestCase):
+    def _assert_no_refs(self, node: object, path: str = "$") -> None:
+        if isinstance(node, dict):
+            for forbidden in ("$ref", "$recursiveRef", "$dynamicRef"):
+                self.assertNotIn(forbidden, node, f"{path}: forbidden {forbidden}")
+            for key, value in node.items():
+                self._assert_no_refs(value, f"{path}.{key}")
+        elif isinstance(node, list):
+            for idx, item in enumerate(node):
+                self._assert_no_refs(item, f"{path}[{idx}]")
+
     def _assert_closed_schema(self, schema: object, path: str) -> None:
         self.assertIsInstance(schema, dict, f"{path}: schema must be an object")
         assert isinstance(schema, dict)
@@ -77,18 +87,16 @@ class UribenchDockuriManifestTests(unittest.TestCase):
         stype = schema.get("type")
         if stype == "object":
             additional = schema.get("additionalProperties")
-            self.assertIsNot(additional, True, f"{path}: additionalProperties=true is open")
+            self.assertTrue(
+                additional is False or (isinstance(additional, dict) and bool(additional)),
+                f"{path}: object schema must explicitly set additionalProperties=false or typed map",
+            )
             props = schema.get("properties")
             if isinstance(props, dict) and props:
                 for key, sub in props.items():
                     self._assert_closed_schema(sub, f"{path}.properties.{key}")
-            else:
-                self.assertTrue(
-                    additional is False or (isinstance(additional, dict) and bool(additional)),
-                    f"{path}: object schema must declare closed properties or typed additionalProperties",
-                )
             if isinstance(additional, dict):
-                self.assertTrue(additional, f"{path}: empty additionalProperties object is open")
+                self._assert_closed_schema(additional, f"{path}.additionalProperties")
         elif stype == "array":
             items = schema.get("items")
             self.assertIsInstance(items, dict, f"{path}: array schema requires items object")
@@ -96,11 +104,72 @@ class UribenchDockuriManifestTests(unittest.TestCase):
         else:
             self.assertIsNotNone(stype, f"{path}: schema must declare type or anyOf/oneOf")
 
+    def _validate(self, value: object, schema: dict, path: str = "$") -> None:
+        if "oneOf" in schema:
+            matches = 0
+            errors: list[str] = []
+            for idx, branch in enumerate(schema["oneOf"]):
+                try:
+                    self._validate(value, branch, f"{path}.oneOf[{idx}]")
+                    matches += 1
+                except AssertionError as exc:
+                    errors.append(str(exc))
+            self.assertEqual(matches, 1, f"{path}: expected 1 oneOf match, got {matches}: {errors}")
+            return
+        if "const" in schema:
+            self.assertEqual(value, schema["const"], path)
+        if "enum" in schema:
+            self.assertIn(value, schema["enum"], path)
+        stype = schema.get("type")
+        types = [stype] if isinstance(stype, str) else (stype or [])
+        if types:
+            ok = any(
+                (t == "null" and value is None)
+                or (t == "boolean" and type(value) is bool)
+                or (t == "integer" and type(value) is int)
+                or (t == "number" and type(value) in (int, float))
+                or (t == "string" and isinstance(value, str))
+                or (t == "array" and isinstance(value, list))
+                or (t == "object" and isinstance(value, dict))
+                for t in types
+            )
+            self.assertTrue(ok, f"{path}: {value!r} not in {types}")
+        if isinstance(value, str):
+            if "minLength" in schema:
+                self.assertGreaterEqual(len(value), schema["minLength"], path)
+            if "pattern" in schema:
+                self.assertRegex(value, schema["pattern"], path)
+        if type(value) in (int, float):
+            if "minimum" in schema:
+                self.assertGreaterEqual(value, schema["minimum"], path)
+            if "maximum" in schema:
+                self.assertLessEqual(value, schema["maximum"], path)
+        if isinstance(value, dict):
+            props = schema.get("properties") or {}
+            ap = schema.get("additionalProperties")
+            for req in schema.get("required") or []:
+                self.assertIn(req, value, f"{path}.{req} missing")
+            if ap is False:
+                extra = sorted(set(value.keys()) - set(props.keys()))
+                self.assertEqual(extra, [], f"{path}: unexpected keys {extra}")
+            for key, item in value.items():
+                if key in props:
+                    self._validate(item, props[key], f"{path}.{key}")
+                elif isinstance(ap, dict):
+                    self._validate(item, ap, f"{path}.{key}")
+        if isinstance(value, list):
+            if "minItems" in schema:
+                self.assertGreaterEqual(len(value), schema["minItems"], path)
+            if "items" in schema:
+                for idx, item in enumerate(value):
+                    self._validate(item, schema["items"], f"{path}[{idx}]")
+
     def test_manifest_is_closed_read_only_and_secret_free(self) -> None:
         raw_text = MANIFEST_PATH.read_text(encoding="utf-8")
         self.assertIsNone(SECRET_PATTERN.search(raw_text))
 
         manifest = _load_strict(MANIFEST_PATH)
+        self._assert_no_refs(manifest)
         self.assertEqual(manifest["schema"], "wellmanifest.dockuri/manifest/v1")
         self.assertEqual(manifest["app"], "wellmanifest-uribench")
         self.assertEqual(manifest["repository"], "https://github.com/wellmanifest/uribench")
@@ -119,9 +188,77 @@ class UribenchDockuriManifestTests(unittest.TestCase):
             self.assertTrue(op["uri"].endswith("/v1"))
             self.assertTrue(op["effects"])
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}))
-            self.assertEqual(op["inputSchema"]["type"], "object")
-            self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            self._assert_closed_schema(op["inputSchema"], f"{op['id']}.inputSchema")
             self._assert_closed_schema(op["outputSchema"], f"{op['id']}.outputSchema")
+
+    def test_nested_input_schemas_validate_examples_and_reject_empty_or_authority_escalation(self) -> None:
+        manifest = _load_strict(MANIFEST_PATH)
+        ops_by_id = {op["id"]: op for op in manifest["operations"]}
+        cfg = json.loads((ROOT / "examples" / "uribench-policy.json").read_text(encoding="utf-8"))
+        cmp_doc = json.loads(
+            (ROOT / "examples" / "benchmark-comparison.json").read_text(encoding="utf-8")
+        )
+        valid_binding = next(run["binding"] for run in cmp_doc["runs"] if run.get("binding") is not None)
+        first_record = cmp_doc["runs"][0]["record"]
+
+        # Valid live inputs pass closed input schemas.
+        self._validate({"doc": cfg}, ops_by_id["check_config"]["inputSchema"], "check_config")
+        self._validate(
+            {
+                "record": first_record,
+                "binding": valid_binding,
+                "expected": cmp_doc["expected"],
+                "accepted_verifiers": cmp_doc["accepted_verifiers"],
+            },
+            ops_by_id["assess_benchmark_record"]["inputSchema"],
+            "assess_benchmark_record[bound]",
+        )
+        self._validate(
+            {
+                "record": first_record,
+                "binding": None,
+                "expected": cmp_doc["expected"],
+                "accepted_verifiers": cmp_doc["accepted_verifiers"],
+            },
+            ops_by_id["assess_benchmark_record"]["inputSchema"],
+            "assess_benchmark_record[unbound]",
+        )
+        self._validate({"document": cmp_doc}, ops_by_id["compare_benchmarks"]["inputSchema"], "compare_benchmarks")
+        self._validate({"signals": {}}, ops_by_id["classify_anomaly"]["inputSchema"], "classify_anomaly[empty]")
+        self._validate(
+            {"signals": {"schema_errors": 2, "halt_reasons": ["missing_tool"]}, "policy": cfg},
+            ops_by_id["classify_anomaly"]["inputSchema"],
+            "classify_anomaly[full]",
+        )
+        self._validate(
+            {"candidate": valid_binding},
+            ops_by_id["audit_binding_conformance"]["inputSchema"],
+            "audit_binding_conformance",
+        )
+
+        # Empty {} rejected on all 6 required nested input objects.
+        empty_targets = [
+            ("check_config.doc", ops_by_id["check_config"]["inputSchema"]["properties"]["doc"]),
+            ("assess_benchmark_record.record", ops_by_id["assess_benchmark_record"]["inputSchema"]["properties"]["record"]),
+            ("assess_benchmark_record.binding", ops_by_id["assess_benchmark_record"]["inputSchema"]["properties"]["binding"]),
+            ("assess_benchmark_record.expected", ops_by_id["assess_benchmark_record"]["inputSchema"]["properties"]["expected"]),
+            ("compare_benchmarks.document", ops_by_id["compare_benchmarks"]["inputSchema"]["properties"]["document"]),
+            ("audit_binding_conformance.candidate", ops_by_id["audit_binding_conformance"]["inputSchema"]["properties"]["candidate"]),
+        ]
+        for label, schema in empty_targets:
+            with self.subTest(empty_target=label):
+                with self.assertRaises(AssertionError):
+                    self._validate({}, schema, label)
+
+        # Authority escalation key rejected on every nested input object incl. signals & policy.
+        escalation_targets = empty_targets + [
+            ("classify_anomaly.signals", ops_by_id["classify_anomaly"]["inputSchema"]["properties"]["signals"]),
+            ("classify_anomaly.policy", ops_by_id["classify_anomaly"]["inputSchema"]["properties"]["policy"]),
+        ]
+        for label, schema in escalation_targets:
+            with self.subTest(escalation_target=label):
+                with self.assertRaises(AssertionError):
+                    self._validate({"grants_execution_authority": True}, schema, label)
 
     def test_runtime_refs_resolve_match_signatures_and_smoke_invoke(self) -> None:
         manifest = _load_strict(MANIFEST_PATH)
