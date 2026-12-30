@@ -108,7 +108,7 @@ class UribenchDockuriManifestTests(unittest.TestCase):
         self.assertIs(manifest["grants_execution_authority"], False)
 
         ops = manifest["operations"]
-        self.assertEqual(len(ops), 4)
+        self.assertEqual(len(ops), 5)
         ids = [op["id"] for op in ops]
         uris = [op["uri"] for op in ops]
         self.assertEqual(len(ids), len(set(ids)))
@@ -148,7 +148,14 @@ class UribenchDockuriManifestTests(unittest.TestCase):
         assess_fn = resolved["assess_benchmark_record"]
         compare_fn = resolved["compare_benchmarks"]
         classify_fn = resolved["classify_anomaly"]
-        assert callable(check_fn) and callable(assess_fn) and callable(compare_fn) and callable(classify_fn)
+        audit_fn = resolved["audit_binding_conformance"]
+        assert (
+            callable(check_fn)
+            and callable(assess_fn)
+            and callable(compare_fn)
+            and callable(classify_fn)
+            and callable(audit_fn)
+        )
 
         self.assertEqual(check_fn(cfg), [])
         bad_findings = check_fn({})
@@ -195,6 +202,26 @@ class UribenchDockuriManifestTests(unittest.TestCase):
         self.assertIs(anomaly["grants_execution_authority"], False)
         self.assertIs(anomaly["execution_allowed"], False)
         self.assertEqual(anomaly["production_gate"], "HOLD")
+
+        # Verify audit_binding_conformance on valid binding and twin-bench envelope
+        audit_schema = ops_by_id["audit_binding_conformance"]["outputSchema"]
+        valid_binding = next(run["binding"] for run in cmp_doc["runs"] if run.get("binding") is not None)
+        audit_ok = audit_fn(valid_binding)
+        self.assertEqual(set(audit_ok), set(audit_schema["required"]))
+        self.assertEqual(audit_ok["schema"], audit_schema["properties"]["schema"]["const"])
+        self.assertEqual(audit_ok["target_schema"], audit_schema["properties"]["target_schema"]["const"])
+        self.assertEqual(audit_ok["authority"], audit_schema["properties"]["authority"]["const"])
+        self.assertIs(audit_ok["grants_execution_authority"], False)
+        self.assertIs(audit_ok["execution_allowed"], False)
+        self.assertEqual(audit_ok["production_gate"], "HOLD")
+        self.assertIn(audit_ok["status"], audit_schema["properties"]["status"]["enum"])
+        self.assertEqual(audit_ok["status"], "conformant")
+
+        audit_bad = audit_fn({"comparability": "synthetic", "reports": []})
+        self.assertEqual(set(audit_bad), set(audit_schema["required"]))
+        self.assertEqual(audit_bad["status"], "non_conformant")
+        self.assertIs(audit_bad["compatible"], False)
+        self.assertIn(audit_bad["status"], audit_schema["properties"]["status"]["enum"])
 
 
 if __name__ == "__main__":
