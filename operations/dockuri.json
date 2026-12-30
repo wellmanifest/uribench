@@ -244,6 +244,59 @@
           "classification_digest": {"type": "string"}
         }
       }
+    },
+    {
+      "id": "audit_binding_conformance",
+      "name": "audit_binding_conformance",
+      "uri": "proc://wellmanifest-uribench/audit-binding-conformance/v1",
+      "desc": "Audit a candidate advisory benchmark report against normative wellmanifest.uribench/benchmark-binding/v1 fail-closed without granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/binding_conformance.py:audit_binding_conformance",
+      "tags": ["uribench", "benchmark", "conformance", "binding"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidate"],
+        "properties": {
+          "candidate": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "target_schema",
+          "authority",
+          "grants_execution_authority",
+          "execution_allowed",
+          "production_gate",
+          "compatible",
+          "status",
+          "missing_required_fields",
+          "unexpected_fields",
+          "missing_condition_fields",
+          "hold_reasons",
+          "validation_error",
+          "audit_digest"
+        ],
+        "properties": {
+          "schema": {"type": "string", "const": "wellmanifest.uribench/binding-conformance-audit/v1"},
+          "target_schema": {"type": "string", "const": "wellmanifest.uribench/benchmark-binding/v1"},
+          "authority": {"type": "string", "const": "observation_only_no_execution_grant"},
+          "grants_execution_authority": {"type": "boolean", "const": false},
+          "execution_allowed": {"type": "boolean", "const": false},
+          "production_gate": {"type": "string", "const": "HOLD"},
+          "compatible": {"type": "boolean"},
+          "status": {"type": "string", "enum": ["conformant", "non_conformant"]},
+          "missing_required_fields": {"type": "array", "items": {"type": "string"}},
+          "unexpected_fields": {"type": "array", "items": {"type": "string"}},
+          "missing_condition_fields": {"type": "array", "items": {"type": "string"}},
+          "hold_reasons": {"type": "array", "items": {"type": "string"}},
+          "validation_error": {"type": ["string", "null"]},
+          "audit_digest": {"type": "string"}
+        }
+      }
     }
   ]
 }
